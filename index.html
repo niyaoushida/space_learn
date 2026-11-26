@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 Captain Cosmo's Space Mission</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Fredoka', sans-serif;
+  background: #05010f;
+  color:#e5e7eb;
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* پس زمینه کهکشانی */
+body::before {
+  content:''; position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(139,92,246,.3), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 80% 90%, rgba(236,72,153,.2), transparent 60%),
+    radial-gradient(ellipse at bottom, #1b2735 0%, #05010f 100%);
+}
+
+#stars { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.star { position:absolute; background:#fff; border-radius:50%; animation: twinkle 3s infinite ease-in-out; }
+@keyframes twinkle { 0%,100%{opacity:.2; transform:scale(.8)} 50%{opacity:1; transform:scale(1.1)} }
+
+#app { position:relative; z-index:1; min-height:100vh; display:flex; align-items:center; justify-content:center; padding: 20px; }
+
+.screen { display:none; width:100%; max-width: 1000px; }
+.screen.active { display:block; animation: zoomIn .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes zoomIn { from { opacity:0; transform:scale(.95); } to { opacity:1; transform:scale(1); } }
+
+/* دکمه ها */
+.btn { background: linear-gradient(135deg, #3b82f6, #8b5cf6); color:#fff; border:none; border-radius: 12px; padding: 14px 30px; font-size: 1.1rem; font-family: 'Fredoka', sans-serif; font-weight: 600; cursor: pointer; transition: all .25s; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4); }
+.btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 15px 30px rgba(59, 130, 246, 0.6); }
+.btn.secondary { background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); box-shadow: none; }
+.btn.secondary:hover { background: rgba(255,255,255,0.2); }
+
+/* ---------------- صفحه اول: کاپیتان و ابر ---------------- */
+.intro-container { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; margin-top: 50px; text-align: center; }
+.cloud-wrapper { position: relative; max-width: 700px; margin-bottom: 40px; z-index: 2; }
+.cloud { background: #fff; border-radius: 50px; padding: 30px 40px; position: relative; box-shadow: 0 10px 30px rgba(255,255,255,0.2); animation: floatCloud 4s ease-in-out infinite; }
+.cloud::before, .cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+.cloud::before { width: 80px; height: 80px; top: -40px; left: 40px; }
+.cloud::after { width: 60px; height: 60px; top: -30px; right: 50px; }
+.cloud p { color: #1e1b4b; font-weight: 600; font-size: 1.2rem; line-height: 1.6; position: relative; z-index: 2; }
+
+.cloud .btn-next { margin-top: 15px; background: #10b981; color: white; border: none; padding: 10px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: inherit; box-shadow: 0 4px 10px rgba(16,185,129,0.4); transition: 0.2s; position: relative; z-index: 3; }
+.cloud .btn-next:hover { background: #059669; transform: translateY(-2px); }
+
+@keyframes floatCloud { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+.captain-img { width: 220px; height: auto; animation: floatCaptain 3.5s ease-in-out infinite; filter: drop-shadow(0 15px 30px rgba(59, 130, 246, 0.5)); margin-bottom: 20px; border-radius: 20px; }
+@keyframes floatCaptain { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-15px) rotate(2deg); } }
+
+.intro-buttons { display: flex; gap: 15px; justify-content: center; margin-top: 20px; z-index: 2; }
+
+/* ---------------- صفحه لاگین ---------------- */
+.login-card { background: rgba(15, 12, 41, 0.95); backdrop-filter: blur(10px); border: 2px solid #8b5cf6; border-radius: 20px; padding: 50px 30px; text-align: center; box-shadow: 0 0 50px rgba(139, 92, 246, 0.3); }
+.login-card input { display: block; width: 100%; max-width: 300px; margin: 15px auto; border-radius: 10px; padding: 15px; border: 2px solid #8b5cf6; background: rgba(5, 1, 15, 0.8); color: #fff; font-size: 1rem; text-align: center; outline: none; transition: 0.3s; }
+.login-card input:focus { border-color: #ec4899; box-shadow: 0 0 15px rgba(236,72,153,0.5); }
+
+/* ---------------- صفحه نقشه سیارات ---------------- */
+#screen-map { text-align: center; position: relative; height: 550px; margin-top: 20px; }
+.planet-node { position: absolute; cursor: pointer; transition: all 0.3s cubic-bezier(.34,1.56,.64,1); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.planet-node img { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); border: 3px solid transparent; transition: 0.3s; }
+.planet-node:hover:not(.locked) img { transform: scale(1.15); border-color: #fff; }
+.planet-name { background: rgba(0,0,0,0.7); padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 1rem; border: 2px solid #8b5cf6; white-space: nowrap; }
+.planet-node.locked { cursor: not-allowed; opacity: 0.4; filter: grayscale(1); }
+
+.p1 { top: 20px; left: 10%; }
+.p2 { top: 250px; left: 35%; }
+.p3 { top: 50px; left: 65%; }
+.p4 { top: 320px; left: 75%; }
+
+/* ---------------- صفحه ماموریت ---------------- */
+.mission-card { background: rgba(15, 12, 41, 0.95); backdrop-filter: blur(10px); border: 2px solid #8b5cf6; border-radius: 20px; padding: 40px; box-shadow: 0 0 50px rgba(139, 92, 246, 0.3); margin-top: 20px; }
+h2 { font-family: 'Baloo 2', sans-serif; font-size: 2rem; color:#c4b5fd; margin-bottom: 20px; }
+.sub { color:#c7d2fe; margin-bottom: 30px; font-size: 1.1rem; line-height: 1.8; }
+.bubble { background: rgba(5, 1, 15, 0.8); padding: 20px; border-radius: 15px; border: 2px solid #8b5cf6; margin: 20px 0; direction: ltr; text-align: left; }
+.bubble p { color: #fef3c7; font-style: italic; line-height: 1.6; }
+
+.q { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(139,92,246,.3); border-radius: 12px; padding: 20px; margin-bottom: 15px; text-align: left;}
+.q p { margin-bottom: 15px; font-size: 1.1rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.opt { flex: 1; min-width: 120px; background: rgba(139,92,246,.1); border: 2px solid rgba(139,92,246,.4); color:#fff; border-radius: 8px; padding: 12px; cursor: pointer; font-size: 1rem; transition: all .2s; }
+.opt:hover { background: rgba(139,92,246,.3); }
+.opt.selected { background: #8b5cf6; border-color: #a78bfa; box-shadow: 0 0 15px rgba(139,92,246,.6); }
+
+.feedback { margin-top: 20px; padding: 15px; border-radius: 10px; display: none; font-weight: 500; }
+.feedback.show { display: block; }
+.feedback.ok { background: rgba(16,185,129,.2); color: #6ee7b7; border: 2px solid #10b981; }
+.feedback.err { background: rgba(239,68,68,.2); color: #fca5a5; border: 2px solid #ef4444; }
+
+.reading-text { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 12px; border-left: 5px solid #8b5cf6; margin: 20px 0; text-align: left; direction: ltr; line-height: 1.8; }
+.write-form input { width: 130px; border: 1px solid #8b5cf6; background: transparent; color: #fff; border-radius: 5px; padding: 5px 10px; margin: 0 5px; outline: none; font-family: inherit; text-align: center; }
+.write-form input:focus { border-color: #ec4899; box-shadow: 0 0 10px rgba(236,72,153,0.5); }
+
+.timer { font-size: 3rem; font-weight: 800; color: #fbbf24; text-align: center; margin: 20px 0; text-shadow: 0 0 20px rgba(251,191,36,0.5); }
+.checklist { list-style: none; margin: 20px 0; text-align: left; }
+.checklist li { padding: 10px; background: rgba(255,255,255,0.05); margin-bottom: 10px; border-radius: 8px; display: flex; align-items: center; gap: 10px; }
+.checklist input { width: 20px; height: 20px; cursor: pointer; }
+
+.alien-img { width: 160px; display: block; margin: 0 auto 20px; filter: drop-shadow(0 0 20px rgba(16,185,129,0.6)); animation: floatCaptain 4s infinite; border-radius: 50%; }
+
+/* ---------------- صفحه پایان و مدال ---------------- */
+.final-card { background: rgba(15, 12, 41, 0.95); border: 2px solid #ec4899; border-radius: 20px; padding: 40px; text-align: center; box-shadow: 0 0 50px rgba(236,72,153,0.4); }
+.charlotte-img { width: 180px; border-radius: 20px; border: 4px solid #ec4899; box-shadow: 0 0 30px rgba(236,72,153,0.5); margin-bottom: 20px; animation: popIn .5s; }
+.badge { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f2937; padding: 30px 40px; border-radius: 20px; font-weight: 700; margin: 30px auto; max-width: 450px; box-shadow: 0 20px 60px rgba(251,191,36,.5), inset 0 1px 0 rgba(255,255,255,.4); font-size: 1.2rem; line-height: 1.6; border: 4px solid #f59e0b; }
+.badge small { display: block; font-size: .85rem; opacity: .8; margin-top: 10px; font-weight: 500; }
+
+/* کانفتی */
+@keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0deg); opacity:1; } 100% { transform: translateY(100vh) rotate(720deg); opacity:0; } }
+.confetti { position: fixed; width: 10px; height: 10px; top: -20px; animation: confetti-fall 3s linear forwards; z-index: 100; pointer-events: none; border-radius: 0; }
+
+/* ==========================================
+   📱 بخش ریسپانسیو (مخصوص موبایل و تبلت)
+   ========================================== */
+@media (max-width: 768px) {
+  /* صفحه اول */
+  .cloud { padding: 20px 15px; font-size: 1rem; }
+  .cloud p { font-size: 0.95rem; line-height: 1.5; }
+  .captain-img { width: 150px; }
+  
+  /* نقشه سیارات: تبدیل به شبکه 2x2 برای موبایل */
+  #screen-map > div { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 30px 10px; 
+    height: auto !important; 
+    padding-top: 20px;
+  }
+  .planet-node { 
+    position: static !important; /* غیرفعال کردن مختصات ثابت */
+    margin: 0 auto;
+  }
+  .planet-node img { width: 80px; height: 80px; }
+  .planet-name { font-size: 0.8rem; padding: 4px 10px; }
+
+  /* صفحات ماموریت */
+  .mission-card { padding: 20px 15px; }
+  h2 { font-size: 1.5rem; }
+  .sub { font-size: 0.95rem; }
+  
+  /* دکمه‌ها و فرم‌ها */
+  .btn { width: 100%; padding: 12px 20px; font-size: 1rem; }
+  .write-form input { 
+    width: 100%; 
+    max-width: 200px; 
+    margin: 5px 0; 
+    display: block; 
+  }
+  .write-form p { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 10px;}
+  
+  /* صفحه پایان */
+  .final-card { padding: 20px 15px; }
+  .badge { padding: 20px; font-size: 1rem; }
+  .charlotte-img { width: 140px; }
+}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="app">
+
+  <!-- 1. صفحه اول: کاپیتان (6.jpg) -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-container">
+      <div class="cloud-wrapper">
+        <div class="cloud">
+          <p>"Hello, little astronaut! I am Captain Cosmo. My classmate Charlotte is lost somewhere in space! She is twelve years old. She is short, kind, and funny. She likes reading books and drawing pictures. Can you help me find my friend?"</p>
+          <button class="btn-next" onclick="showScreen('screen-login')">Next ➡️</button>
+        </div>
+      </div>
+      <img src="6.jpg" alt="Captain Cosmo" class="captain-img">
+      <div class="intro-buttons">
+        <button class="btn secondary" onclick="playAudio('intro.mp3')">🔊 Listen to Captain</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. صفحه لاگین (اسم و سن) -->
+  <div class="screen" id="screen-login">
+    <div class="login-card">
+      <img src="6.jpg" alt="Astronaut" class="captain-img" style="width: 150px;">
+      <h2>Board the Spaceship</h2>
+      <p class="sub">Tell us about yourself, astronaut!</p>
+      <input id="in-name" placeholder="Your name" />
+      <input id="in-age" type="number" placeholder="Your age" />
+      <button class="btn" onclick="login()" style="margin-top: 10px;">Board Now! 🚀</button>
+    </div>
+  </div>
+
+  <!-- 3. صفحه نقشه سیارات (1.png, 2.png, 3.png, 4.jpg) -->
+  <div class="screen" id="screen-map">
+    <div style="text-align: center;">
+      <h2 style="color: #fff; text-shadow: 0 0 10px #8b5cf6;">🗺️ Space Map</h2>
+      <p class="sub" id="map-greet" style="margin-bottom: 10px;">Visit the planets in order!</p>
+    </div>
+    
+    <div style="position: relative; width: 100%; height: 500px;">
+      <!-- سیاره 1 -->
+      <div class="planet-node p1" id="hs-listening" onclick="openPlanet('listening')">
+        <img src="1.png" alt="Planet 1">
+        <span class="planet-name">🎧 Listening</span>
+      </div>
+      <!-- سیاره 2 -->
+      <div class="planet-node p2 locked" id="hs-reading" onclick="openPlanet('reading')">
+        <img src="2.png" alt="Planet 2">
+        <span class="planet-name">📖 Reading</span>
+      </div>
+      <!-- سیاره 3 -->
+      <div class="planet-node p3 locked" id="hs-speaking" onclick="openPlanet('speaking')">
+        <img src="3.png" alt="Planet 3">
+        <span class="planet-name">🗣️ Speaking</span>
+      </div>
+      <!-- سیاره 4 -->
+      <div class="planet-node p4 locked" id="hs-writing" onclick="openPlanet('writing')">
+        <img src="4.jpg" alt="Planet 4">
+        <span class="planet-name">✍️ Writing</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. صفحه ماموریت‌ها -->
+  <div class="screen" id="screen-mission">
+    <div class="mission-card" id="mission-content"></div>
+  </div>
+
+  <!-- 5. صفحه پایان (جشن و مدال) -->
+  <div class="screen" id="screen-final">
+    <div class="final-card">
+      <img src="7.png" alt="Charlotte" class="charlotte-img">
+      <h1 style="color: #fff; font-family: 'Baloo 2', sans-serif; margin-bottom: 15px;">Charlotte is Found!</h1>
+      <p class="sub" id="final-text"></p>
+      <div class="badge" id="badge"></div>
+      <button class="btn" onclick="resetAll()">🔁 Play Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// --- ستاره ها ---
+(function() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 100; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.width = s.style.height = Math.random() * 3 + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    c.appendChild(s);
+  }
+})();
+
+// --- صدا ---
+let currentAudio = null;
+function playAudio(file) {
+  if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+  currentAudio = new Audio(file);
+  currentAudio.play().catch(e => console.log("Audio missing:", file));
+}
+
+// --- وضعیت بازی ---
+const order = ['listening', 'reading', 'speaking', 'writing'];
+const state = { name: '', age: null, progress: { listening: false, reading: false, speaking: false, writing: false } };
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// --- لاگین ---
+function login() {
+  const n = document.getElementById('in-name').value.trim();
+  const a = document.getElementById('in-age').value.trim();
+  if (!n) return alert('Please enter your name, astronaut!');
+  if (!a) return alert('Please enter your age!');
+  
+  state.name = n; 
+  state.age = a;
+  document.getElementById('map-greet').textContent = `Welcome, ${n}! Visit the planets in order!`;
+  showScreen('screen-map');
+}
+
+// --- نقشه ---
+function openPlanet(k) {
+  if (!isUnlocked(k) && !state.progress[k]) return alert('🔒 Finish the previous planet first!');
+  clearInterval(spInterval);
+  renderMission(k);
+  showScreen('screen-mission');
+}
+
+function isUnlocked(k) {
+  const i = order.indexOf(k);
+  return i === 0 || state.progress[order[i - 1]];
+}
+
+function updateMap() {
+  order.forEach(k => {
+    const el = document.getElementById('hs-' + k);
+    if (state.progress[k]) {
+      el.classList.remove('locked');
+      el.querySelector('.planet-name').style.borderColor = '#10b981';
+      if (!el.querySelector('.planet-name').innerHTML.includes('✅')) {
+        el.querySelector('.planet-name').innerHTML += ' ✅';
+      }
+    } else if (isUnlocked(k)) {
+      el.classList.remove('locked');
+    } else {
+      el.classList.add('locked');
+    }
+  });
+}
+
+// --- ماموریت ها ---
+function renderMission(k) {
+  const c = document.getElementById('mission-content');
+  let html = '';
+  if (k === 'listening') html = getListeningHTML();
+  else if (k === 'reading') html = getReadingHTML();
+  else if (k === 'speaking') html = getSpeakingHTML();
+  else if (k === 'writing') html = getWritingHTML();
+  
+  c.innerHTML = `
+    <div style="margin-bottom: 20px;">
+      <button class="btn secondary" onclick="showScreen('screen-map')" style="padding: 10px 20px; font-size: 0.9rem;">⬅️ Back to Map</button>
+    </div>
+    ${html}
+  `;
+}
+
+function getListeningHTML() {
+  return `
+    <h2>🎧 Listening Planet</h2>
+    <p class="sub">A radio message from Charlotte just arrived... listen carefully!</p>
+    <button class="btn" onclick="playAudio('charlotte.mp3')">🔊 Play Charlotte's Message</button>
+    <div class="q" style="margin-top: 20px;">
+      <p>What is the weather like on Charlotte's planet?</p>
+      <div class="opts">
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">Very hot</button>
+        <button class="opt" data-correct="true" onclick="selectOpt(this)">Very cold</button>
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">Rainy</button>
+      </div>
+    </div>
+    <div class="q">
+      <p>What is she looking for?</p>
+      <div class="opts">
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">Food</button>
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">A map</button>
+        <button class="opt" data-correct="true" onclick="selectOpt(this)">Her spaceship</button>
+      </div>
+    </div>
+    <div class="q">
+      <p>What does she miss the most?</p>
+      <div class="opts">
+        <button class="opt" data-correct="true" onclick="selectOpt(this)">Her school</button>
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">Her cat</button>
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">Her phone</button>
+      </div>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div style="margin-top: 20px;"><button class="btn" onclick="checkAnswers('listening')">✅ Submit</button></div>
+  `;
+}
+
+function getReadingHTML() {
+  return `
+    <h2>📖 Reading Planet</h2>
+    <p class="sub">You found Charlotte's space diary floating in the air... read it!</p>
+    <div class="reading-text">
+      <strong>Space Diary - Day 3</strong><br><br>
+      Dear Diary,<br>
+      I am still stuck here. The aliens on this planet are very friendly. They have three eyes and green skin! I told them about my classmate, Captain Cosmo. He is very brave and kind. He always helps me with my homework. I drew a picture of our class. I hope he comes to rescue me soon.<br><br>
+      <em style="color:#a78bfa">...Next stop: The Speaking Planet. I heard music there!</em>
+    </div>
+    <div class="q">
+      <p>Charlotte is on Day 3 of being lost.</p>
+      <div class="opts">
+        <button class="opt" data-correct="true" onclick="selectOpt(this)">✅ True</button>
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">❌ False</button>
+      </div>
+    </div>
+    <div class="q">
+      <p>The aliens have two eyes.</p>
+      <div class="opts">
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">✅ True</button>
+        <button class="opt" data-correct="true" onclick="selectOpt(this)">❌ False</button>
+      </div>
+    </div>
+    <div class="q">
+      <p>Captain Cosmo is brave and kind.</p>
+      <div class="opts">
+        <button class="opt" data-correct="true" onclick="selectOpt(this)">✅ True</button>
+        <button class="opt" data-correct="false" onclick="selectOpt(this)">❌ False</button>
+      </div>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div style="margin-top: 20px;"><button class="btn" onclick="checkAnswers('reading')">✅ Submit</button></div>
+  `;
+}
+
+let spInterval = null;
+function getSpeakingHTML() {
+  return `
+    <h2>🗣️ Speaking Planet</h2>
+    <p class="sub">An alien approaches you. Talk to the alien!</p>
+    <img src="5.png" alt="Alien" class="alien-img">
+    <div class="bubble">
+      <p>"Hello Earthling! Tell me about <strong>your best classmate</strong>."<br><br>
+      - What is their name?<br>
+      - What do they look like?<br>
+      - What do they like to do?</p>
+    </div>
+    <div class="timer" id="timer">45</div>
+    <div style="text-align: center;"><button class="btn" id="sp-btn" onclick="startTimer()">▶️ Start Timer</button></div>
+    <ul class="checklist">
+      <li><input type="checkbox" id="sp1"> I said my classmate's name</li>
+      <li><input type="checkbox" id="sp2"> I described their appearance</li>
+      <li><input type="checkbox" id="sp3"> I said what they like to do</li>
+    </ul>
+    <div class="feedback" id="fb"></div>
+    <div style="margin-top: 20px;"><button class="btn" onclick="checkSpeaking()">✅ Mission Done</button></div>
+  `;
+}
+
+function startTimer() {
+  let t = 45;
+  const el = document.getElementById('timer');
+  const btn = document.getElementById('sp-btn');
+  btn.disabled = true;
+  clearInterval(spInterval);
+  spInterval = setInterval(() => {
+    t--;
+    el.textContent = String(t).padStart(2, '0');
+    if (t <= 0) {
+      clearInterval(spInterval);
+      el.textContent = '⏰ Time!';
+      btn.disabled = false;
+      btn.textContent = '🔁 Again';
+    }
+  }, 1000);
+}
+
+function checkSpeaking() {
+  const done = ['sp1', 'sp2', 'sp3'].filter(id => document.getElementById(id).checked).length;
+  const fb = document.getElementById('fb');
+  if (done === 3) {
+    fb.className = 'feedback ok show';
+    fb.innerHTML = `🎉 Excellent! The alien is happy and gives you a clue: "Charlotte went to the Writing Planet!"`;
+    markDone('speaking');
+  } else {
+    fb.className = 'feedback err show';
+    fb.innerHTML = `${3 - done} more to go. Complete each one and tick it!`;
+  }
+}
+
+function getWritingHTML() {
+  return `
+    <h2>✍️ Writing Planet</h2>
+    <p class="sub">You found Charlotte! Write a rescue message and set her free!</p>
+    <div class="write-form" style="line-height: 2.5; font-size: 1.1rem; margin: 20px 0;">
+      <p>Dear Captain Cosmo, I found <input id="w1" placeholder="name" />!</p>
+      <p>She is <input id="w2" placeholder="age" /> years old.</p>
+      <p>She is <input id="w3" placeholder="short / kind / funny" />.</p>
+      <p>She likes <input id="w4" placeholder="what?" />.</p>
+      <p>Please open the door because <input id="w5" placeholder="why?" />.</p>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div style="margin-top: 20px;"><button class="btn" onclick="checkWriting()">🎁 Set Her Free!</button></div>
+  `;
+}
+
+function checkWriting() {
+  const vals = ['w1', 'w2', 'w3', 'w4', 'w5'].map(id => document.getElementById(id).value.trim());
+  const fb = document.getElementById('fb');
+  if (vals.some(v => !v)) {
+    fb.className = 'feedback err show';
+    fb.innerHTML = `Fill in all the blanks to free Charlotte!`;
+    return;
+  }
+  markDone('writing');
+}
+
+function selectOpt(btn) {
+  btn.parentElement.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function checkAnswers(type) {
+  const qs = document.querySelectorAll('.q');
+  let ok = 0;
+  qs.forEach(q => {
+    const s = q.querySelector('.opt.selected');
+    if (s && s.dataset.correct === 'true') ok++;
+  });
+  const fb = document.getElementById('fb');
+  if (ok === qs.length) {
+    fb.className = 'feedback ok show';
+    fb.innerHTML = `✅ All correct! You unlocked the next planet!`;
+    markDone(type);
+  } else {
+    fb.className = 'feedback err show';
+    fb.innerHTML = `❌ ${ok}/${qs.length} correct. Try again!`;
+  }
+}
+
+function markDone(k) {
+  state.progress[k] = true;
+  updateMap();
+  
+  if (k === 'writing') {
+    showFinal(); // اگه سیاره آخر بود برو به جشن پایانی
+    return;
+  }
+
+  const existingBtn = document.getElementById('next-btn');
+  if (existingBtn) existingBtn.remove();
+
+  const c = document.getElementById('mission-content');
+  const btn = document.createElement('button');
+  btn.id = 'next-btn';
+  btn.className = 'btn';
+  btn.style.marginTop = '20px';
+  btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+  btn.textContent = `🗺️ Go back to Map`;
+  btn.onclick = () => showScreen('screen-map');
+  c.appendChild(btn);
+}
+
+// --- جشن پایانی ---
+function showFinal() {
+  document.getElementById('final-text').textContent = `Amazing, ${state.name}! You explored all the planets and saved Charlotte! 🚀`;
+  document.getElementById('badge').innerHTML = `🏅 Official Astronaut<br>${state.name} — Age ${state.age}<small>Mission "Save Charlotte" completed successfully ✅</small>`;
+  showScreen('screen-final');
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#a78bfa','#ec4899','#67e8f9','#fbbf24','#10b981','#f472b6'];
+  for (let i = 0; i < 60; i++){
+    setTimeout(()=>{
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random()*100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration = (2 + Math.random()*2) + 's';
+      c.style.width = c.style.height = (6 + Math.random()*10) + 'px';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 5000);
+    }, i * 30);
+  }
+}
+
+function resetAll() {
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  clearInterval(spInterval);
+  state.name = ''; state.age = null;
+  state.progress = { listening: false, reading: false, speaking: false, writing: false };
+  document.getElementById('in-name').value = '';
+  document.getElementById('in-age').value = '';
+  
+  // ریست ظاهری سیارات
+  order.forEach(k => {
+    const el = document.getElementById('hs-' + k);
+    el.querySelector('.planet-name').style.borderColor = '#8b5cf6';
+    el.querySelector('.planet-name').innerHTML = el.querySelector('.planet-name').innerHTML.replace(' ✅', '');
+  });
+  
+  updateMap();
+  showScreen('screen-intro');
+}
+
+// شروع
+updateMap();
+</script>
+</body>
+</html>
